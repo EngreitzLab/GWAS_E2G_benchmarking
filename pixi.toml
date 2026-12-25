@@ -1,0 +1,30 @@
+[workspace]
+name = "gwas-e2g"
+platforms = ["linux-64", "osx-arm64"]
+channels = ["conda-forge", "bioconda"]
+
+[dependencies]
+python = "3.11.*"
+pyyaml = "6.*"
+
+[feature.workflow.dependencies]
+snakemake-minimal = "7.*"
+pulp = ">=2.7,<2.8"
+polars = "1.6.*"
+pandas = "2.*"
+bedtools = "2.*"
+csvtk = "0.*"
+samtools = "1.*"
+r-base = "4.4.*"
+r-tidyverse = "2.*"
+"r-data.table" = "1.*"
+"r-r.utils" = "2.*"
+r-optparse = "1.*"
+r-egg = "0.*"
+r-plyr = "1.*"
+r-cowplot = "1.*"
+r-colorspace = "2.*"
+r-jsonlite = ">=1"
+
+[environments]
+workflow = ["workflow"]

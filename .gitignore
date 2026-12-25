@@ -1,0 +1,4 @@
+/.pixi/
+/runs/
+/.snakemake/
+/__pycache__/
