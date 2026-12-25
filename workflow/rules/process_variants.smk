@@ -19,7 +19,7 @@ rule filter_sort_background_variants:
 		bgVarDistalNoncoding = temp(os.path.join(SCRATCH_DIR, "variants", "bgVariants.distalNoncoding.bed.gz"))
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 		
 		# filter partition to chromsome ref and distal noncoding
 		awk 'NR==FNR {{keep[$1]; next}} $1 in keep' {params.chrSizes} {input.partition} | awk '$4=="ABC" || $4=="AllPeaks" || $4=="Other" || $4=="OtherIntron"' | bedtools sort -i stdin -faidx {params.chrSizes} > {output.partitionDistalNoncoding}
@@ -36,7 +36,7 @@ rule background_variant_count:
 		bgVarCount = os.path.join(RESULTS_DIR, "variants", "bgVariants.distalNoncoding.count.txt")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 		zcat {input.bgVarDistalNoncoding} | wc -l > {output.bgVarCount}
 		"""
 
@@ -57,7 +57,7 @@ rule filter_GWAS_variants:
 		variantsFiltered = os.path.join(SCRATCH_DIR, "variants", "filteredGWASVariants", "{trait}.variantList.tsv")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 		# header
 		echo -e "chr\tstart\tend\trsid\tCredibleSet\ttrait" > {output.variantsFiltered}
 
@@ -81,7 +81,7 @@ rule merge_GWAS_variants_trait_group:
 		variantsTraitGroup = os.path.join(SCRATCH_DIR, "variants", "filteredGWASVariants", "traitGroups", "{traitGroup}.variantList.tsv")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 		# header
 		echo -e "chr\tstart\tend\trsid\tCredibleSet\ttrait" >> {output.variantsTraitGroup}
 
@@ -122,7 +122,7 @@ rule combine_GWAS_variants:
 		variantsMergedSortedGz = (os.path.join(RESULTS_DIR, "variants", "filteredGWASVariants.merged.sorted.tsv.gz"))
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 
 		# header
 		echo -e "chr\tstart\tend\trsid\tCredibleSet\ttrait" > {output.header}

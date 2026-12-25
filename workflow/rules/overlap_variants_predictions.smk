@@ -22,7 +22,7 @@ rule compute_background_variant_overlap_and_enh_set_size:
 		os.path.join(ENV_DIR, "GWAS_env.yml")
 	shell:
 		"""			
-		set +o pipefail;
+		set -o pipefail;
 
 		# create an output file with a header
 		echo -e "biosample\tbp_enhancers\tbg_variant_count" > {output.thresholdedPredictionStats}
@@ -86,7 +86,7 @@ rule intersect_variants_thresholded_predictions:
 		os.path.join(ENV_DIR, "GWAS_env.yml")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 
 		echo -e "varChr\tvarStart\tvarEnd\trsid\tCredibleSet\ttrait\tpredChr\tpredStart\tpredEnd\tbiosample\tTargetGene\tpredScore" > {output.header}
 		bedtools intersect -wa -wb -sorted -g {params.chrSizes} -a <(zcat {input.variantsMerged} | sed 1d) -b <(zcat {input.predictionsThresholded}) > {output.variantsInt}
@@ -112,7 +112,7 @@ rule intersect_variants_merged_thresholded_predictions:
 		os.path.join(ENV_DIR, "GWAS_env.yml")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 
 		echo -e "varChr\tvarStart\tvarEnd\trsid\tCredibleSet\ttrait\tpredChr\tpredStart\tpredEnd" > {output.header}
 		bedtools intersect -wa -wb -sorted -g {params.chrSizes} -a <(zcat {input.variantsMerged} | sed 1d) -b <(zcat {input.predictionsThresholded}) > {output.variantsInt}
@@ -137,7 +137,7 @@ rule intersect_background_variants_full_predictions:
 		os.path.join(ENV_DIR, "GWAS_env.yml")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 
 		echo -e "varChr\tvarStart\tvarEnd\trsid\tpredChr\tpredStart\tpredEnd\tbiosample\tTargetGene\tpredScore" > {output.header}
 		bedtools intersect -wa -wb -sorted -a <(zcat {input.bgVarDistalNoncoding}) -b <(zcat {input.predictions}) -g {params.chrSizes} > {output.bgVarPredInt}
@@ -163,7 +163,7 @@ rule intersect_variants_full_predictions:
 		os.path.join(ENV_DIR, "GWAS_env.yml")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 
 		echo -e "varChr\tvarStart\tvarEnd\trsid\tCredibleSet\ttrait\tpredChr\tpredStart\tpredEnd\tbiosample\tTargetGene\tpredScore" > {output.header}
 		bedtools intersect -wa -wb -sorted -g {params.chrSizes} -a <(zcat {input.variantsMerged} | sed 1d) -b <(zcat {input.predictions}) > {output.variantsInt}
