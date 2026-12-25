@@ -40,7 +40,8 @@ rule compute_background_variant_overlap_and_enh_set_size:
 			# calculate enh set size
 			bps=$(zcat $pred | cut -f 1-3 | bedtools merge -i stdin | awk 'BEGIN {{FS=OFS="\t"}} {{print $3-$2}}' | awk '{{s+=$1}} END {{print s}}')
 			# calculate bg variant overlap
-			var_count=$(bedtools intersect -wa -sorted -g {params.chrSizes} -a <(zcat {input.bgVarDistalNoncoding}) -b <(zcat $pred)  | uniq | wc -l)
+			# Emit each matching input row once. Keep uniq for duplicate background rows.
+			var_count=$(bedtools intersect -u -sorted -g {params.chrSizes} -a <(zcat {input.bgVarDistalNoncoding}) -b <(zcat $pred) | uniq | wc -l)
 
 			# add to output file
 			echo -e "${{biosample}}\t${{bps}}\t${{var_count}}" >> {output.thresholdedPredictionStats}
@@ -59,7 +60,7 @@ rule compute_background_variant_overlap_and_enh_set_size:
 			# calculate enh set size
 			bps=$(zcat $predGroup | cut -f 1-3 | bedtools merge -i stdin | awk 'BEGIN {{FS=OFS="\t"}} {{print $3-$2}}' | awk '{{s+=$1}} END {{print s}}')
 			# calculate bg variant overlap
-			var_count=$(bedtools intersect -wa -sorted -g {params.chrSizes} -a <(zcat {input.bgVarDistalNoncoding}) -b <(zcat $predGroup)  | uniq | wc -l)
+			var_count=$(bedtools intersect -u -sorted -g {params.chrSizes} -a <(zcat {input.bgVarDistalNoncoding}) -b <(zcat $predGroup) | uniq | wc -l)
 
 			# add to output file
 			echo -e "${{biosampleGroup}}\t${{bps}}\t${{var_count}}" >> {output.thresholdedPredictionStats}
