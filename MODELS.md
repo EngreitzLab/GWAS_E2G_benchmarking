@@ -1,5 +1,42 @@
 # Comparing new models in the GWAS workflow
 
+## Redraw the GWAS panels
+
+Use the original results root as ARCHIVE and the extracted Supplementary
+Table 7 workbook from the [ENCODE paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC13471189/)
+as TABLE7. Keep local results under runs/. Run the extraction on Sherlock
+within an allocation. For reference figures alone omit the overlay line.
+
+```bash
+mkdir -p runs
+pixi run --frozen -e workflow python figure_data.py --archive "$ARCHIVE" \
+  --overlay matched runs/release01/results AG2_release \
+  --table7 "$TABLE7" > runs/plot-records.tsv
+pixi run --frozen -e workflow Rscript plot_gwas.R runs/figures01 runs/plot-records.tsv
+```
+
+Add one --overlay per new model. Retain scE2G_multiome in each new run.
+The plot extractor checks that all three reference points reproduce and
+the added method covers the same aggregate denominators. Inspect the
+underlying sample mapping separately. In particular, the two CD14 samples
+reuse one AG2 condition. They enter per-sample linking twice under the
+archived weighting and do not represent independent evidence.
+
+The output includes vector PDF, 320 dpi PNG and source.tsv. In that table
+x is recall, y is enrichment or precision, and l/h suffixes give interval
+limits. The n column counts variant or credible-set observations in the
+corresponding aggregate. In the ENCODE linking panel it counts biosamples.
+The matched, coarse, single and lines figures use the archived combined
+curves with their own suggested-threshold points and the linking tables
+with and without PoPS. The standalone overlap table is retained for audit.
+Its matched total can differ from the curve total, so do not substitute its
+points on the curves. Archived methods have different biosample coverage.
+The ENCODE panels use the published values for Fig. 2f and 2g directly.
+The scE2G cell-line comparison has different definitions and cannot extend
+the 473-biosample ENCODE linking benchmark.
+
+## Setup
+
 Based on EngreitzLab/GWAS_E2G_benchmarking at 79e1c2a (Maya’s offboarding branch).
 Run from this directory. Keep model outputs and generated configs private.
 Use Linux for scoring and a SLURM allocation on Sherlock.

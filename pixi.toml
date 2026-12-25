@@ -26,5 +26,8 @@ r-cowplot = "1.*"
 r-colorspace = "2.*"
 r-jsonlite = ">=1"
 
+[feature.workflow.target.linux-64.dependencies]
+sysroot_linux-64 = "2.17.*"
+
 [environments]
 workflow = ["workflow"]
