@@ -66,6 +66,22 @@ An example of the main config file is included at `config/config.yml`. The follo
 - **bgVariants:** a bed file of 1000G SNPs  with columns (no header) `chr`, `start`, `end`, `rsid`. The list of background variants we use can be downloaded on Synapse [here](https://www.synapse.org/#!Synapse:syn52264319) and was collated from https://alkesgroup.broadinstitute.org/LDSCORE/baseline_v1.1_hg38_annots/
 - Genome annotations **chrSizes**, **partition**, and **TSS**, all provided here in the `resources/genome_annotation` directory.
 
+### Chromosome order
+
+The configured `chrSizes` file lists chromosome names and lengths in two tab-separated columns.
+Its row order defines the chromosome order for sorted intersections. Within each chromosome,
+sort intervals by increasing start coordinate. For example, if the file lists `chr1, chr2, chr10`,
+lexicographic sorting puts `chr10` before `chr2` and can cause bedtools to reject the input.
+
+The workflow sorts raw predictions and variants. If you supply prebuilt BED intermediates,
+use matching chromosome names and sort them with `bedtools sort -faidx path/to/chrSizes -i input.bed`.
+If you change chromosome order or suspect an earlier sort error, regenerate intermediates and
+results in fresh scratch and results directories. Earlier runs could report success even when
+bedtools rejected an input, leaving incorrect counts.
+
+Run `python tests/test_chromosome_order.py` in the workflow environment to check that the
+background overlap rule accepts the configured order and fails when bedtools reports a mismatch.
+
 ### Methods configuration file
 The following columns describing each enhancer-gene prediction method are required for the `methodsTable` configuraiton file:
 - **method:** predictive method name, to match listed methods in the main config file outlined above

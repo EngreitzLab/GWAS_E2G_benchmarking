@@ -51,7 +51,7 @@ rule threshold_predictions:
 		predictionsThresholded = os.path.join(SCRATCH_DIR, "{method}", "biosamples", "{biosample}", "enhancerPredictions.thresholded.bed.gz")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 
 		zcat {input.predictionsSorted} | awk '$6>={params.threshold}' | gzip > {output.predictionsThresholded}
 		"""
@@ -71,7 +71,7 @@ rule concatenate_thresholded_predictions:
 		predictionsConcatGz = os.path.join(SCRATCH_DIR, "{method}", "biosampleGroups", "{biosampleGroup}", "enhancerPredictions.thresholded.concat.bed.gz")
 	shell: 
 			"""			
-			set +o pipefail;
+			set -o pipefail;
 
 			# make array of files
 			IFS=' ' read -r -a predFileArray <<< "{input.predictionsThresholded}"
@@ -100,7 +100,7 @@ rule merge_thresholded_predictions:
 		predictionsMerged = os.path.join(SCRATCH_DIR, "{method}", "biosampleGroups", "{biosampleGroup}", "enhancerPredictions.thresholded.merged.bed.gz")
 	shell:
 		"""
-		set +o pipefail;
+		set -o pipefail;
 
 		zcat {input.predictionsConcat} | cut -f 1-3 | bedtools sort -i stdin -faidx {params.chrSizes} | bedtools merge -i stdin | gzip > {output.predictionsMerged}
 		"""
@@ -124,4 +124,3 @@ rule generate_quantile_threshold_span:
 		os.path.join(ENV_DIR, "GWAS_env.yml")
 	script:
 		os.path.join(SCRIPTS_DIR, "preprocessing", "generate_quantile_threshold_span.R")
-		
