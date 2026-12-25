@@ -25,7 +25,8 @@ class TestRelease(unittest.TestCase):
             toy.with_columns(gradient_score=float("nan")).write_parquet(src)
             with self.assertRaisesRegex(ValueError, "Invalid"):
                 export(src, dest)
-            pl.concat([toy, toy.with_columns(gradient_score=0.8)]).write_parquet(src)
+            pl.concat([toy, toy.with_columns(gradient_score=0.8)]).with_columns(
+                pl.col(pl.String).cast(pl.Categorical)).write_parquet(src)
             export(src, dest)
             mapping = rows(dest / "mapping.tsv")
             self.assertEqual(len(mapping), 23)

@@ -45,4 +45,3 @@ class TestPlotData(unittest.TestCase):
             table.write_text(table.read_text().replace("30\tAG2_release", "29\tAG2_release"))
             with self.assertRaisesRegex(ValueError, "Unequal denominators"):
                 list(overlay(root, root, "matched", "AG2_release"))
-

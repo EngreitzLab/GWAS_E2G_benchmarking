@@ -41,9 +41,10 @@ def export(source, destination):
         raise ValueError("Update mapping for changed blood panel")
     keys = ["chr", "start", "end", "TargetGene"]
     data = (pl.scan_parquet(source)
-            .filter(pl.col("condition").is_in(list(set(CONDITIONS.values()))))
+            .filter(pl.col("condition").cast(pl.String).is_in(list(set(CONDITIONS.values()))))
             .select("condition", "biosample_name", chr="chromosome", start="enhancer_start",
                     end="enhancer_end", TargetGene="gene_name", gradient_score="gradient_score")
+            .with_columns(pl.col("condition", "biosample_name", "chr", "TargetGene").cast(pl.String))
             .collect())
     missing = set(CONDITIONS.values()) - set(data["condition"])
     if missing:
