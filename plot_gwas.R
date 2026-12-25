@@ -56,7 +56,11 @@ draw <- function(panel, title, subtitle, letters, note) {
   names <- unname(labels[models])
   names[is.na(names)] <- models[is.na(names)]
   shapes <- setNames(rep(c(16,17,15,18), length.out=length(models)), models)
-  if ("AG2_release" %in% models) shapes["AG2_release"] <- 23
+  if ("AG2_release" %in% models) {
+    shapes[] <- c(23,rep(c(16,17,15,18), length.out=length(models)-1))
+    subtitle <- paste(subtitle, " /  AG2 release added")
+    note <- "AG2 shows one operating point from 22 conditions mapped to 23 clusters, including proxies. Bars show 95% intervals."
+  }
   w <- if(enc) 7.1 else 9.3
   h <- 4.5
   for (ext in c("pdf","png")) {
@@ -106,7 +110,14 @@ draw <- function(panel, title, subtitle, letters, note) {
       cc <- colors[z$method]
       if(t!="curve") segments(z$xl,z$y,z$xh,z$y,col=cc,lwd=.8)
       segments(z$x,z$yl,z$x,z$yh,col=cc,lwd=.8)
-      points(z$x,z$y,pch=shapes[z$method],col=cc,bg=cc,cex=.92)
+      points(z$x,z$y,pch=shapes[z$method],col=cc,bg=cc,cex=ifelse(z$method=="AG2_release",1.22,.92))
+      ag <- subset(z,method=="AG2_release")
+      if (nrow(ag)) {
+        right <- ag$xh < .8*xmax
+        anchor <- if (!pr) ag$x else if (right) ag$xh else ag$xl
+        text(anchor,ag$y,"AG2",pos=if(right) 4 else 2,
+             offset=if(pr) .25 else .65,font=2,cex=.6,col=colors["AG2_release"])
+      }
     }
     dev.off()
   }
