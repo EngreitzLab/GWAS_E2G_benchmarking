@@ -11,6 +11,22 @@ stopifnot(all(is.finite(data$x)), all(is.finite(data$y)),
 data$method[data$method == "ENCODE-E2G"] <- "ENCODE-rE2G"
 fixed <- subset(data, kind != "curve")
 stopifnot(!anyDuplicated(fixed[c("panel","kind","method")]))
+# Cell-line runs draw different score grids. Keep one complete curve per method
+# after verifying shared operating points and their uncertainty intervals.
+if(all(c("single","lines") %in% data$panel)) {
+  bulk <- subset(data, panel=="lines")
+  single <- subset(data, panel=="single")
+  shared <- intersect(bulk$method,single$method)
+  operating <- function(d) {
+    z <- subset(d,method %in% shared & kind != "curve")
+    z[order(z$method,z$kind),-1]
+  }
+  stopifnot("scE2G_multiome" %in% shared,
+            isTRUE(all.equal(operating(bulk),operating(single),check.attributes=FALSE)))
+  both <- rbind(bulk,subset(single,!method %in% shared))
+  both$panel <- "combined"
+  data <- rbind(data,both)
+}
 write.table(data, file.path(dest, "source.tsv"), sep="\t", quote=FALSE, row.names=FALSE)
 labels <- c(AG2_release="AG2 release", scE2G_multiome="scE2G Multiome", scE2G_ATAC="scE2G ATAC",
     scABC="scABC", DNase_ENCODE_rE2G="ENCODE-rE2G", ENCODE_rE2G_extended="ENCODE-rE2G extended",
@@ -55,7 +71,7 @@ draw <- function(panel, title, subtitle, letters, note) {
     ncol <- if(enc) 3 else 5
     for (k in seq_along(models)) {
       xx <- .035+((k-1) %% ncol)*.96/ncol
-      yy <- .213-floor((k-1)/ncol)*.052
+      yy <- .213-floor((k-1)/ncol)*min(.052,.137/max(1,ceiling(length(models)/ncol)-1))
       points(xx,yy,pch=shapes[k],col=colors[models[k]],bg=colors[models[k]],cex=.86)
       text(xx+.013,yy,names[k],adj=0,cex=.63)
     }
@@ -101,5 +117,7 @@ draw("matched","Blood traits matched to cell lineages","11 traits across five li
 draw("coarse","Blood traits across cell groups","10 PBMC and BMMC groups  /  scE2G Extended Data Fig. 6a-c",letters[1:3],ci)
 draw("single","Single-cell methods in K562 and GM12878","Five traits for overlap and 11 for linking  /  scE2G Extended Data Fig. 6d-f",letters[4:6],ci)
 draw("lines","Single-cell and bulk methods in K562 and GM12878","Five traits for overlap and 11 for linking  /  scE2G supplementary comparison",letters[5:7],ci)
+draw("combined","GWAS benchmarks in K562 and GM12878","Combined cell-line comparisons  /  Five traits for overlap and 11 for gene linking",letters[1:3],
+     "Shared models agree at their operating points. Curves retain each model's original threshold grid. Bars show 95% intervals.")
 draw("encode","ENCODE-rE2G benchmarks","K562 and GM12878 for overlap, up to 473 blood biosamples for linking  /  Fig. 2f-g",c("f","g"),
      "Supplementary Table 7 reports bars as 1.96 times the standard deviation. Biosample coverage varies by model.")

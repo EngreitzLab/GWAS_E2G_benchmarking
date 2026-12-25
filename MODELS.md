@@ -35,6 +35,11 @@ The ENCODE panels use the published values for Fig. 2f and 2g directly.
 The scE2G cell-line comparison has different definitions and cannot extend
 the 473-biosample ENCODE linking benchmark.
 
+The combined cell-line figure adds the methods from the single-cell run to
+the bulk comparison. It checks shared operating points and interval estimates
+before combining, then keeps the bulk comparison's threshold grid for each
+shared method. This figure is an extension of the archived panels.
+
 ## Setup
 
 Based on EngreitzLab/GWAS_E2G_benchmarking at 79e1c2a (Maya’s offboarding branch).
